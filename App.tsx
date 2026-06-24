@@ -5,6 +5,7 @@ import { StyleSheet } from "react-native";
 
 import { allFoodItems, stalls } from "./src/data/stalls";
 import { buildRecommendationPlans } from "./src/services/recommendationEngine";
+import { fetchRecommendationPlans } from "./src/services/recommendationApi";
 import { HomeScreen } from "./src/screens/HomeScreen";
 import { RecommendationScreen } from "./src/screens/RecommendationScreen";
 import { StallsScreen } from "./src/screens/StallsScreen";
@@ -24,6 +25,7 @@ export default function App() {
     familyPack: true
   });
   const [plans, setPlans] = useState<RecommendationPlan[]>([]);
+  const [isLoadingPlans, setIsLoadingPlans] = useState(false);
 
   const parsedBudget = Number.parseInt(budget, 10) || 0;
   const parsedMembers = Math.max(Number.parseInt(members, 10) || 1, 1);
@@ -36,23 +38,39 @@ export default function App() {
     return allFoodItems.filter((item) => item.stallId === selectedStall.id);
   }, [selectedStall]);
 
-  const generatePlans = (stall?: Stall | null) => {
+  const generatePlans = async (stall?: Stall | null) => {
     const activeStall = typeof stall === "undefined" ? selectedStall : stall;
     const sourceItems = activeStall
       ? allFoodItems.filter((item) => item.stallId === activeStall.id)
       : allFoodItems;
 
     setSelectedStall(activeStall ?? null);
-    setPlans(
-      buildRecommendationPlans({
+    setPlans([]);
+    setIsLoadingPlans(true);
+    setScreen("recommendations");
+
+    try {
+      const backendPlans = await fetchRecommendationPlans({
         budget: parsedBudget,
         members: parsedMembers,
-        foodItems: sourceItems,
-        stalls,
+        venueId: activeStall?.id,
         filters
-      })
-    );
-    setScreen("recommendations");
+      });
+      setPlans(backendPlans);
+    } catch (error) {
+      console.warn("Backend recommendation failed, using local fallback.", error);
+      setPlans(
+        buildRecommendationPlans({
+          budget: parsedBudget,
+          members: parsedMembers,
+          foodItems: sourceItems,
+          stalls,
+          filters
+        })
+      );
+    } finally {
+      setIsLoadingPlans(false);
+    }
   };
 
   return (
@@ -93,9 +111,11 @@ export default function App() {
             members={parsedMembers}
             selectedStall={selectedStall}
             plans={plans}
+            isLoading={isLoadingPlans}
             onBack={() => setScreen(selectedStall ? "stalls" : "home")}
             onStartOver={() => {
               setSelectedStall(null);
+              setIsLoadingPlans(false);
               setScreen("home");
             }}
           />

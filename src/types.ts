@@ -3,14 +3,18 @@ export type ScreenName = "home" | "stalls" | "recommendations";
 export type FoodPreference = "veg" | "non-veg";
 
 export type FoodCategory =
+  | "Biryani"
   | "Pizza"
   | "Burger"
+  | "Chinese"
   | "South Indian"
   | "Drinks"
   | "Dessert"
   | "Combo"
   | "Healthy"
-  | "Snacks";
+  | "Snacks"
+  | "Thali"
+  | "Wrap";
 
 export type Stall = {
   id: string;

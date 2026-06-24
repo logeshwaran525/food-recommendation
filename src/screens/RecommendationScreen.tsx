@@ -11,6 +11,7 @@ type RecommendationScreenProps = {
   members: number;
   selectedStall: Stall | null;
   plans: RecommendationPlan[];
+  isLoading?: boolean;
   onBack: () => void;
   onStartOver: () => void;
 };
@@ -20,6 +21,7 @@ export function RecommendationScreen({
   members,
   selectedStall,
   plans,
+  isLoading = false,
   onBack,
   onStartOver
 }: RecommendationScreenProps) {
@@ -38,7 +40,15 @@ export function RecommendationScreen({
         </Text>
       </View>
 
-      {plans.length === 0 && (
+      {isLoading && (
+        <View style={styles.empty}>
+          <Ionicons name="sparkles-outline" size={34} color={theme.colors.primary} />
+          <Text style={styles.emptyTitle}>Finding your food plan</Text>
+          <Text style={styles.emptyText}>Checking budget, members, portions, and stall menus.</Text>
+        </View>
+      )}
+
+      {!isLoading && plans.length === 0 && (
         <View style={styles.empty}>
           <Ionicons name="alert-circle-outline" size={34} color={theme.colors.danger} />
           <Text style={styles.emptyTitle}>No plan fits this budget</Text>

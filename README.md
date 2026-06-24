@@ -9,7 +9,7 @@ Expo SDK 55 prototype based on the provided app plan PDF.
 - Nearby food stalls with logo initials, rating, distance, category, and location.
 - Ranked recommendation plans with item quantity, stall name, unit price, total price, and remaining budget.
 - Preference filters for veg, non-veg, kids friendly, healthy, and family packs.
-- A deterministic recommendation service that mirrors the planned LLM-agent JSON contract.
+- A local food reasoning engine that mirrors the planned LLM-agent JSON contract.
 
 ## Run
 
@@ -18,10 +18,28 @@ npm install
 npm run start
 ```
 
+## Backend
+
+This repo now includes a production-oriented Node backend in `backend/` for both recommendation pathways:
+
+- `POST /api/recommendations` without `venueId` builds a global mall food plan across venues.
+- `POST /api/recommendations` with `venueId` builds a venue-specific plan using only that venue's menu.
+- `GET /api/venues` and `GET /api/venues/:venueId/menu` expose venue and menu data.
+
+Run it with:
+
+```bash
+cp .env.example .env
+npm run backend
+```
+
+On PowerShell, use `Copy-Item .env.example .env` instead of `cp` if needed. The backend defaults to the in-house local food reasoner, so it works without an external API key. Set `OPENAI_API_KEY`, `LLM_ENABLED=true`, and `RECOMMENDATION_ENGINE=openai` in `.env` only when you want external LLM recommendations.
+
 ## Structure
 
 ```text
 App.tsx
+backend/
 src/
   components/
   data/
@@ -34,7 +52,7 @@ src/
 
 ## Backend integration shape
 
-The current mobile app uses `src/services/recommendationEngine.ts` locally so it runs without a server. Replace that function with a REST call when the Spring Boot backend is ready:
+The current mobile app uses `src/services/recommendationEngine.ts` locally so it runs without a server. Replace that function with a REST call to the included Node backend when wiring the app to the API:
 
 ```http
 POST /api/recommendations
